@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yomii (ヨミィ) - 10代のための読書基地</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* スムーズなスクロールとフェードインアニメーション用 */
+    .tab-view {
+      transition: opacity 0.2s ease-in-out;
+    }
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-purple-500 selection:text-white pb-20 md:pb-0">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-slate-900/80 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center space-x-2">
+      <span class="text-2xl">📚</span>
+      <h1 class="text-xl font-black bg-gradient-to-r from-purple-400 via-pink-400 to-amber-400 bg-clip-text text-transparent tracking-wider">
+        Yomii <span class="text-xs font-semibold text-slate-400 px-1.5 py-0.5 rounded-full border border-purple-500/30 bg-purple-950/20">10代のための読書基地</span>
+      </h1>
+    </div>
+    
+    <!-- TICKET INDICATOR -->
+    <div class="flex items-center bg-slate-800 px-3 py-1.5 rounded-full border border-amber-500/30 animate-pulse">
+      <span class="text-amber-400 text-lg mr-1.5">🎟️</span>
+      <span id="header-tickets" class="font-mono font-bold text-amber-300">120</span>
+      <span class="text-[10px] text-slate-400 ml-1">枚</span>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-4xl w-full mx-auto p-4 space-y-6">
+    
+    <!-- HOME TAB (Discovery / Short Video Feed) -->
+    <section id="view-home" class="tab-view space-y-6">
+      
+      <!-- HERO PROMOTION BANNER -->
+      <div class="relative rounded-3xl overflow-hidden bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 p-6 md:p-8 border border-purple-500/20 shadow-2xl">
+        <div class="absolute top-0 right-0 p-8 text-7xl opacity-10 pointer-events-none select-none">📖✨</div>
+        <div class="max-w-md space-y-3">
+          <span class="inline-block px-3 py-1 text-xs font-bold bg-amber-400 text-slate-950 rounded-full uppercase tracking-wider">
+            本日のイチオシ
+          </span>
+          <h2 class="text-2xl md:text-3xl font-black leading-tight text-white">
+            君のココロを揺さぶる「1冊」が、ここにある。
+          </h2>
+          <p class="text-sm text-slate-300">
+            文字を読むのが苦手？大丈夫。まずは1分、タイマーを回して『試し読み』してみよう。マンガを無料で読むためのチケットも貰えちゃう！
+          </p>
+          <div class="pt-2">
+            <button 
+              onclick="openBookDetail('book-1')"
+              class="px-6 py-2.5 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 font-bold rounded-xl transition duration-300 transform hover:scale-105 shadow-lg shadow-purple-500/25 flex items-center space-x-2 text-sm"
+            >
+              <span>今すぐ試し読みする</span>
+              <span>🚀</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TikTok Style Short Video Feed Emulator -->
+      <div class="space-y-3">
+        <h3 class="text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-400 flex items-center space-x-2">
+          <span>⚡ 30秒でわかる！ショート小説紹介</span>
+          <span class="text-xs bg-pink-500 text-white px-2 py-0.5 rounded-full">HOT</span>
+        </h3>
+        
+        <!-- VIDEO EMULATOR -->
+        <div class="relative aspect-[9/16] md:aspect-[16/9] w-full max-w-md mx-auto rounded-3xl overflow-hidden bg-slate-900 border-2 border-purple-500/30 shadow-xl flex flex-col justify-between p-4">
+          <!-- Background moving dynamic gradient -->
+          <div id="video-bg-gradient" class="absolute inset-0 opacity-40 transition-all duration-700 bg-gradient-to-b from-indigo-500 to-purple-600 filter blur-xl"></div>
+          
+          <!-- Simulated Overlay -->
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/80 z-10"></div>
+
+          <!-- Top Info -->
+          <div class="z-20 flex justify-between items-center text-xs">
+            <span id="video-index-indicator" class="bg-slate-950/60 px-3 py-1 rounded-full border border-white/10 text-slate-300 font-mono">
+              1 / 4
+            </span>
+            <span class="text-pink-400 animate-pulse font-bold flex items-center space-x-1">
+              <span class="inline-block w-2 h-2 rounded-full bg-pink-500"></span>
+              <span>LIVE PROMO</span>
+            </span>
+          </div>
+
+          <!-- Middle: Visual Playback -->
+          <div class="z-20 flex-1 flex flex-col items-center justify-center space-y-4">
+            <div id="video-cover-img" class="text-6xl animate-bounce drop-shadow-2xl">🌌</div>
+            <div class="text-center px-4 max-w-xs">
+              <p class="text-xs text-amber-300 font-bold tracking-widest uppercase mb-1">【絶対に読んでほしい名セリフ】</p>
+              <p id="video-phrase" class="text-lg md:text-xl font-extrabold text-white leading-relaxed drop-shadow-md">
+                「もし明日世界が終わるなら、君は誰と最後の10秒を過ごす？」
+              </p>
+            </div>
+            
+            <!-- Soundwaves Animation -->
+            <div id="soundwaves" class="flex items-end justify-center space-x-1 h-6">
+              <div class="w-1 bg-purple-400 animate-[bounce_0.8s_infinite] h-4"></div>
+              <div class="w-1 bg-pink-400 animate-[bounce_0.5s_infinite] h-6"></div>
+              <div class="w-1 bg-amber-400 animate-[bounce_0.7s_infinite] h-3"></div>
+              <div class="w-1 bg-purple-400 animate-[bounce_0.6s_infinite] h-5"></div>
+            </div>
+          </div>
+
+          <!-- Bottom Area: Metadata & Right Sidebar Buttons -->
+          <div class="z-20 flex justify-between items-end">
+            <div class="space-y-1.5 text-left max-w-[70%]">
+              <p id="video-author" class="font-black text-base text-white truncate">@蒼井 結衣</p>
+              <p id="video-title-summary" class="text-xs text-slate-200 line-clamp-2">
+                君と紡ぐ、世界が消える前の10秒間 — 隕石衝突まであと3日...
+              </p>
+              <div id="video-tags" class="flex flex-wrap gap-1 pt-1">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+
+            <!-- Sidebar Action Buttons -->
+            <div class="flex flex-col items-center space-y-4 text-white">
+              <!-- Like -->
+              <button onclick="toggleVideoLike()" class="flex flex-col items-center group">
+                <div id="video-like-btn-container" class="p-2.5 rounded-full bg-slate-900/80 hover:scale-110 transition">
+                  ❤️
+                </div>
+                <span id="video-like-count" class="text-[10px] text-slate-300 font-bold">1240</span>
+              </button>
+
+              <!-- Read trigger -->
+              <button onclick="readCurrentVideoBook()" class="flex flex-col items-center group">
+                <div class="p-2.5 rounded-full bg-slate-900/80 hover:bg-purple-600 transition hover:scale-110">
+                  📖
+                </div>
+                <span class="text-[10px] text-slate-300 font-bold">読む</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Feed Controls -->
+          <div class="absolute top-1/2 -translate-y-1/2 left-2 right-2 z-30 flex justify-between pointer-events-none">
+            <button id="video-prev-btn" onclick="slideVideo(-1)" class="w-8 h-8 rounded-full bg-slate-950/80 border border-slate-800 text-white flex items-center justify-center pointer-events-auto hover:bg-purple-600 disabled:opacity-30 disabled:pointer-events-none">
+              ◀
+            </button>
+            <button id="video-next-btn" onclick="slideVideo(1)" class="w-8 h-8 rounded-full bg-slate-950/80 border border-slate-800 text-white flex items-center justify-center pointer-events-auto hover:bg-purple-600 disabled:opacity-30 disabled:pointer-events-none">
+              ▶
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALL RECOMMENDATIONS GRID -->
+      <div class="space-y-4 pt-4">
+        <h3 class="text-lg font-black text-slate-200">✨ 君を待っている本棚</h3>
+        <div id="home-books-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- SEARCH TAB (Phrase & Mood Search) -->
+    <section id="view-search" class="tab-view space-y-6 hidden">
+      
+      <div class="space-y-2 text-left">
+        <h2 class="text-2xl font-black text-white">🔍 コトバ・気分から逆引き検索</h2>
+        <p class="text-sm text-slate-400">
+          「今の悩み」や「自分の好きな1フレーズ」を入力、または人気のタグをクリックして、今の君にベストな1冊を呼び出そう！
+        </p>
+      </div>
+
+      <!-- INPUT SEARCH BOX -->
+      <div class="relative">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg text-slate-400">🔍</span>
+        <input 
+          type="text" 
+          id="search-input"
+          oninput="handleSearchInput(event)"
+          placeholder="例: 世界が消える, 涙, 復讐, エモい..." 
+          class="w-full bg-slate-900 border-2 border-slate-800 focus:border-purple-500 rounded-2xl py-3.5 pl-12 pr-4 text-white placeholder-slate-500 font-semibold focus:outline-none transition duration-300 shadow-inner"
+        />
+        <button 
+          id="search-clear-btn"
+          onclick="clearSearch()"
+          class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white hidden"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- POPULAR TAGS / SUGGESTIVE CLUES -->
+      <div class="space-y-2 text-left">
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">よく検索される気分・キーワード：</p>
+        <div id="popular-phrases-container" class="flex flex-wrap gap-2">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+
+      <!-- SEARCH RESULTS -->
+      <div class="space-y-4 pt-4 text-left">
+        <h3 id="search-results-header" class="text-sm font-black text-slate-400 uppercase tracking-widest">
+          マッチした本 (4件)
+        </h3>
+        
+        <div id="search-results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- REWARDS TAB (Manga / LN Ticket Shop) -->
+    <section id="view-rewards" class="tab-view space-y-6 hidden">
+      
+      <div class="bg-gradient-to-r from-amber-500/10 to-purple-500/10 border border-amber-500/20 rounded-2xl p-4 flex items-center justify-between text-left">
+        <div class="space-y-1">
+          <h3 class="font-black text-amber-300 text-lg flex items-center space-x-1.5">
+            <span>🎟️ 君の現在のチケット残高</span>
+          </h3>
+          <p class="text-xs text-slate-400">
+            試し読みタイマーを1回クリアするごとに、追加で 50 枚獲得できるよ！
+          </p>
+        </div>
+        <div class="text-right">
+          <span id="rewards-tab-tickets" class="text-3xl font-mono font-black text-amber-300">120</span>
+          <span class="text-xs text-slate-400 ml-1">枚</span>
+        </div>
+      </div>
+
+      <div class="space-y-2 text-left">
+        <h2 class="text-2xl font-black text-white">🎁 ご褒美チケット・ショップ</h2>
+        <p class="text-sm text-slate-400">
+          集めたチケットを使って、中高生に大人気のライトノベルや限定マンガの「続き」や「外伝」をアンロックして読もう！
+        </p>
+      </div>
+
+      <!-- REWARDS GRID -->
+      <div id="rewards-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+        <!-- Injected via JS -->
+      </div>
+
+    </section>
+
+    <!-- MY ROOM TAB -->
+    <section id="view-myroom" class="tab-view space-y-6 hidden">
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center space-y-4 text-left">
+        <div class="w-20 h-20 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full mx-auto flex items-center justify-center text-4xl shadow-lg shadow-purple-500/20">
+          🧑‍🎓
+        </div>
+        <div class="text-center">
+          <h3 class="font-black text-xl text-white">ヨミィ・会員証 (中高生専用)</h3>
+          <p class="text-xs text-slate-400 mt-1">会員ID: yomii-teen-2026-9912</p>
+        </div>
+
+        <!-- STATS -->
+        <div class="grid grid-cols-3 gap-2 bg-slate-950 p-4 rounded-2xl border border-slate-800">
+          <div class="text-center">
+            <span class="text-xs text-slate-400 block">貯まったチケット</span>
+            <span id="myroom-tickets" class="text-lg font-mono font-bold text-amber-400">120枚</span>
+          </div>
+          <div class="text-center border-x border-slate-800">
+            <span class="text-xs text-slate-400 block">挑戦した試し読み</span>
+            <span class="text-lg font-bold text-purple-400">3冊</span>
+          </div>
+          <div class="text-center">
+            <span class="text-xs text-slate-400 block">獲得したバッジ</span>
+            <span class="text-lg font-bold text-pink-400">🥇 初陣</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MY ACHIEVEMENTS / BADGES -->
+      <div class="space-y-3 text-left">
+        <h4 class="font-black text-slate-300">🏅 獲得したバッジ</h4>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800 text-center space-y-1">
+            <span class="text-2xl block">🔥</span>
+            <span class="text-xs font-bold text-white block">最初の一歩</span>
+            <span class="text-[9px] text-slate-500">初回試し読み完了</span>
+          </div>
+          <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800 text-center space-y-1">
+            <span class="text-2xl block">🦉</span>
+            <span class="text-xs font-bold text-white block">夜の読書家</span>
+            <span class="text-[9px] text-slate-500">夜間タイマーを起動</span>
+          </div>
+          <div class="bg-slate-900/20 p-3 rounded-2xl border border-slate-800/40 text-center space-y-1 opacity-40">
+            <span class="text-2xl block">👑</span>
+            <span class="text-xs font-bold text-white block">読書マスター</span>
+            <span class="text-[9px] text-slate-500">累計10冊読破</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/90 backdrop-blur-lg border-t border-slate-800 py-2.5 px-6 flex justify-around items-center md:sticky md:bottom-auto">
+    <button 
+      id="nav-home"
+      onclick="switchTab('home')"
+      class="flex flex-col items-center space-y-1 transition text-purple-400"
+    >
+      <span class="text-xl">🏠</span>
+      <span class="text-[10px] font-bold">ホーム</span>
+    </button>
+    <button 
+      id="nav-search"
+      onclick="switchTab('search')"
+      class="flex flex-col items-center space-y-1 transition text-slate-400 hover:text-slate-200"
+    >
+      <span class="text-xl">🔍</span>
+      <span class="text-[10px] font-bold">本を探す</span>
+    </button>
+    <button 
+      id="nav-rewards"
+      onclick="switchTab('rewards')"
+      class="flex flex-col items-center space-y-1 transition text-slate-400 hover:text-slate-200"
+    >
+      <span class="text-xl">🎁</span>
+      <span class="text-[10px] font-bold">ご褒美ショップ</span>
+    </button>
+    <button 
+      id="nav-myroom"
+      onclick="switchTab('myroom')"
+      class="flex flex-col items-center space-y-1 transition text-slate-400 hover:text-slate-200"
+    >
+      <span class="text-xl">🧑‍🎓</span>
+      <span class="text-[10px] font-bold">マイ部屋</span>
+    </button>
+  </nav>
+
+  <!-- ==========================================
+      BOOK DETAIL MODAL / SUBPAGE
+      ========================================== -->
+  <div id="modal-book-detail" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm overflow-y-auto p-4 hidden flex items-center justify-center text-left">
+    <div class="bg-slate-900 border border-slate-800 max-w-2xl w-full rounded-3xl overflow-hidden shadow-2xl relative">
+      
+      <!-- Header cover simulation banner -->
+      <div id="modal-spine-banner" class="h-36 relative flex items-end p-6">
+        <button 
+          onclick="closeBookDetail()"
+          class="absolute top-4 right-4 bg-slate-950/60 hover:bg-slate-950 w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-black transition border border-white/10 animate-bounce"
+        >
+          ✕
+        </button>
+        <div id="modal-cover-img" class="absolute -bottom-10 left-6 text-6xl p-3 bg-slate-800 rounded-2xl border-4 border-slate-900 shadow-md">
+          🌌
+        </div>
+      </div>
+
+      <div class="pt-12 px-6 pb-6 space-y-6">
+        
+        <!-- Title & Author -->
+        <div class="space-y-1">
+          <h3 id="modal-title" class="text-2xl font-black text-white">本のタイトル</h3>
+          <p id="modal-author" class="text-sm text-slate-400">著者: 著者名</p>
+          <div id="modal-tags" class="flex flex-wrap gap-1.5 pt-2">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+
+        <!-- Core Phrase / Famous line -->
+        <div id="modal-phrase" class="bg-slate-950 p-4 rounded-2xl border-l-4 border-amber-500 italic text-amber-200 text-sm font-semibold">
+          "名セリフ"
+        </div>
+
+        <!-- Summary / Outline -->
+        <div class="space-y-2">
+          <h4 class="font-bold text-slate-300 text-sm">📖 あらすじ</h4>
+          <p id="modal-summary" class="text-sm text-slate-300 leading-relaxed">
+            あらすじの詳細
+          </p>
+        </div>
+
+        <!-- Table of contents tab mock -->
+        <div class="space-y-2">
+          <h4 class="font-bold text-slate-300 text-sm">📋 もくじ</h4>
+          <div id="modal-toc" class="grid grid-cols-2 gap-2 text-xs text-slate-400">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+
+        <!-- ACTIONS: Trial Reading Options -->
+        <div class="bg-slate-950/80 p-5 rounded-2xl border border-slate-800 space-y-4">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center space-y-2 md:space-y-0">
+            <div>
+              <h4 class="font-bold text-white text-sm">⏱️ 時間制限付き・試し読み</h4>
+              <p class="text-xs text-slate-400 mt-1">タイマー時間を選択して、集中読書を始めよう！</p>
+            </div>
+            <div class="flex space-x-2">
+              <button onclick="selectTimerOption(1)" id="timer-opt-1" class="px-3 py-1 rounded-lg text-xs font-mono font-bold transition bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">1 分</button>
+              <button onclick="selectTimerOption(3)" id="timer-opt-3" class="px-3 py-1 rounded-lg text-xs font-mono font-bold transition bg-purple-600 text-white border border-purple-500">3 分</button>
+              <button onclick="selectTimerOption(5)" id="timer-opt-5" class="px-3 py-1 rounded-lg text-xs font-mono font-bold transition bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">5 分</button>
+            </div>
+          </div>
+
+          <button
+            onclick="startTrialReading()"
+            class="w-full py-3.5 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 font-bold rounded-xl transition shadow-lg shadow-purple-500/10 flex items-center justify-center space-x-2 text-sm"
+          >
+            <span>試し読みを開始する (チケット +50枚対象)</span>
+            <span>🚀</span>
+          </button>
+        </div>
+
+        <!-- NEXT STEP: Library Check, Bookstore, Amazon -->
+        <div class="space-y-3 pt-2 border-t border-slate-800">
+          <h4 class="font-bold text-slate-300 text-xs uppercase tracking-widest">
+            💡 この本をリアルで手に入れる
+          </h4>
+          
+          <!-- School Library Checker Form -->
+          <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3">
+            <div class="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-2">
+              <span class="text-xs font-bold text-slate-300">🏫 学校の図書室にあるか調べる</span>
+              <div class="flex flex-1 max-w-xs space-x-2">
+                <input 
+                  type="text" 
+                  id="school-input"
+                  placeholder="学校名を入力 (例: 青葉中)" 
+                  class="bg-slate-900 border border-slate-800 focus:border-purple-500 rounded-lg px-2.5 py-1 text-xs text-white placeholder-slate-500 focus:outline-none flex-1"
+                />
+                <button
+                  onclick="searchSchoolLibrary()"
+                  class="bg-purple-900/60 hover:bg-purple-900 text-purple-200 px-3 py-1 rounded-lg text-xs font-bold transition"
+                >
+                  検索
+                </button>
+              </div>
+            </div>
+
+            <!-- Library Result Display -->
+            <div id="library-search-result" class="p-3 rounded-xl text-xs font-bold flex items-center justify-between hidden">
+              <!-- Injected via JS -->
+            </div>
+          </div>
+
+          <!-- External Stores -->
+          <div class="grid grid-cols-2 gap-2">
+            <a 
+              href="https://www.amazon.co.jp" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              class="bg-slate-950 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/40 p-3 rounded-xl text-center text-xs font-bold text-slate-300 hover:text-white transition flex items-center justify-center space-x-1.5"
+            >
+              <span>🛒 Amazonで購入</span>
+              <span>↗️</span>
+            </a>
+            <a 
+              href="https://honto.jp" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              class="bg-slate-950 hover:bg-slate-900 border border-slate-800 hover:border-purple-500/40 p-3 rounded-xl text-center text-xs font-bold text-slate-300 hover:text-white transition flex items-center justify-center space-x-1.5"
+            >
+              <span>📍 本屋の在庫を確認</span>
+              <span>↗️</span>
+            </a>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+      TRIAL READING ROOM (With active Countdown Timer!)
+      ========================================== -->
+  <div id="modal-trial-reading" class="fixed inset-0 z-50 bg-slate-950 flex flex-col text-left hidden">
+    
+    <!-- Reading Room Header -->
+    <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <span class="text-xl">⏱️</span>
+        <span id="reading-title" class="text-sm font-bold text-slate-300 truncate max-w-[180px] md:max-w-xs">
+          試し読み中: タイトル
+        </span>
+      </div>
+
+      <!-- LIVE COUNTDOWN TIMER -->
+      <div class="flex items-center bg-purple-950 border border-purple-500/40 px-3.5 py-1.5 rounded-full shadow-inner animate-pulse">
+        <span class="text-xs text-purple-300 font-bold mr-2">残り時間:</span>
+        <span id="reading-countdown" class="font-mono font-bold text-base text-purple-200">
+          3:00
+        </span>
+      </div>
+
+      <button 
+        onclick="closeReadingSession()"
+        class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded-lg font-bold transition"
+      >
+        退出する ✕
+      </button>
+    </header>
+
+    <!-- Reading Room Body -->
+    <div class="flex-1 overflow-y-auto px-4 py-8 flex flex-col items-center justify-center bg-amber-950/10">
+      <div class="max-w-lg w-full bg-slate-900/90 border-2 border-amber-500/20 rounded-3xl p-6 md:p-8 shadow-2xl space-y-6 relative">
+        
+        <!-- Progress Indicator -->
+        <div class="flex justify-between text-xs text-slate-400 font-mono">
+          <span id="reading-progress">P. 1 / 3</span>
+          <span>残り時間がゼロになるとミッションクリア！</span>
+        </div>
+
+        <!-- Book Content -->
+        <div id="reading-content-box" class="bg-slate-950 text-slate-200 text-base leading-relaxed p-6 rounded-2xl min-h-[220px] whitespace-pre-wrap font-serif select-none border border-slate-800">
+          本のコンテンツがここに表示されます。
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="flex justify-between items-center pt-2">
+          <button
+            id="reading-prev-page-btn"
+            onclick="changeReadingPage(-1)"
+            class="px-4 py-2 bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:pointer-events-none rounded-xl text-xs font-bold text-slate-300 transition"
+          >
+            ◀ 前のページ
+          </button>
+          <div id="reading-dots" class="flex space-x-1.5">
+            <!-- Dynamic dots injected via JS -->
+          </div>
+          <button
+            id="reading-next-page-btn"
+            onclick="changeReadingPage(1)"
+            class="px-4 py-2 bg-purple-600 hover:bg-purple-500 rounded-xl text-xs font-bold text-white transition"
+          >
+            次のページ ▶
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Quick Notice Banner -->
+    <footer class="bg-slate-900 border-t border-slate-800 p-3 text-center text-xs text-slate-400">
+      💡 <span class="font-bold text-slate-300">裏ワザ：</span>次のページをすべて読み進めるか、上のタイマーが0秒になると自動で 🎟️ 50チケット をゲット！
+    </footer>
+
+  </div>
+
+  <!-- ==========================================
+      MISSION COMPLETED / REWARD POPUP
+      ========================================== -->
+  <div id="modal-reward-complete" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="bg-slate-900 border border-amber-500/30 max-w-md w-full rounded-3xl p-6 text-center space-y-6 shadow-2xl relative">
+      <div class="text-6xl animate-bounce">🎟️✨🎉</div>
+      <div class="space-y-2">
+        <h3 class="text-2xl font-black text-amber-300">ミッションクリア！</h3>
+        <p class="text-sm text-slate-300">
+          おめでとう！集中試し読みタイムをやりきったね！
+        </p>
+        <p class="text-xl font-bold font-mono text-white pt-2">
+          ご褒美チケット: <span class="text-amber-400">+50 枚</span> をプレゼント！
+        </p>
+      </div>
+
+      <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-left text-xs text-slate-400">
+        💡 貯まったチケットは、下のナビから「ご褒美ショップ」を開いて、人気のマンガやラノベの続きをアンロックするのに使えるよ！
+      </div>
+
+      <button
+        onclick="claimRewardAndGoToShop()"
+        class="w-full py-3 bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-500 hover:to-amber-700 text-slate-950 font-black rounded-xl transition"
+      >
+        ショップへチケットを使いにいく 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+      MANGA / REWARD READER POPUP
+      ========================================== -->
+  <div id="modal-reward-reader" class="fixed inset-0 z-50 bg-slate-950 flex flex-col text-left hidden">
+    
+    <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <span class="text-xl">🔓📖</span>
+        <span id="reward-reader-title" class="font-bold text-white truncate max-w-[200px] md:max-w-xs">
+          特典コンテンツ: タイトル
+        </span>
+      </div>
+      <button 
+        onclick="closeRewardReader()"
+        class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded-lg font-bold transition"
+      >
+        閉じる ✕
+      </button>
+    </header>
+
+    <div class="flex-1 overflow-y-auto px-4 py-8 flex flex-col items-center justify-start bg-slate-950 space-y-6">
+      <div class="max-w-lg w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 space-y-6">
+        
+        <div id="reward-reader-content" class="space-y-4">
+          <!-- Injected via JS -->
+        </div>
+
+        <div class="bg-gradient-to-r from-purple-900/40 to-pink-900/40 border border-purple-500/20 p-4 rounded-2xl text-center space-y-2">
+          <p class="text-xs text-slate-300 font-bold">🎉 特典のごちそうは楽しめたかな？</p>
+          <p class="text-[10px] text-slate-400">
+            また他の本を「試し読み」してチケットを貯めれば、いつでも続きや、他の人気作品をアンロックできるよ！
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CUSTOM NOTIFICATION BOX -->
+  <div id="custom-alert" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border-2 border-purple-500 text-white font-bold text-sm px-6 py-3 rounded-2xl shadow-xl hidden flex items-center space-x-2">
+    <span>💡</span>
+    <span id="custom-alert-text">お知らせテキスト</span>
+  </div>
+
+  <!-- ==========================================
+      JAVASCRIPT STATE & INTERACTIONS
+      ========================================== -->
+  <script>
+    // MOCK DATA (Matched precisely from React App)
+    const MOCK_BOOKS = [
+      {
+        id: 'book-1',
+        title: '君と紡ぐ、世界が消える前の10秒間',
+        author: '蒼井 結衣',
+        tags: ['エモい', '恋愛', '涙活', 'SF'],
+        spineColor: 'bg-gradient-to-b from-indigo-500 to-purple-600',
+        coverImg: '🌌',
+        summary: '隕石衝突まであと3日。クラスで一番目立たない僕と、学園のアイドル・莉奈の、10秒間だけの秘密の逃避行。息が詰まるほどの青春SFラブストーリー。',
+        phrase: '「もし明日世界が終わるなら、君は誰と最後の10秒を過ごす？」',
+        toc: ['プロローグ：終わりのチャイム', '第一章：青い空が落ちてくる日', '第二章：屋上のマジョリティ', '第三章：ラスト10秒の選択'],
+        pages: [
+          "「ねえ、もし明日世界が終わるなら、君は誰と最後の10秒を過ごす？」\n\n夕暮れの教室。誰もいなくなった放課後、莉奈は窓枠に腰掛け、不敵に笑いながら僕に問いかけた。",
+          "彼女の長い黒髪が、赤く染まった風に揺れている。\n\n「そんなの、考えたこともないよ」\n僕は教科書をカバンに詰めながら、ぶっきらぼうに答えた。世界が終わるなんて、ただのネットのデマだと思っていたから。",
+          "でも、莉奈の瞳は真剣だった。吸い込まれそうなほど澄んだその瞳に映る僕、ひどく格好悪くて、ちっぽけに見えた。\n\n「私はね、君がいいな」\n\nそれが、すべての始まりだった。僕たちの、世界を敵に回す10秒間の始まり。"
+        ],
+        libraryLocation: '3階 図書室・小説コーナー（棚 A-4）',
+        durationMinutes: 3,
+      },
+      {
+        id: 'book-2',
+        title: 'クラス最下位の僕が、怪異と契約して頂点に立つ方法',
+        author: '黒崎 蓮',
+        tags: ['バトル', 'ファンタジー', 'どんでん返し', '無双'],
+        spineColor: 'bg-gradient-to-b from-slate-800 to-red-600',
+        coverImg: '💀',
+        summary: 'スクールカースト最下位の主人公が、学校の七不思議「開かずのロッカー」の主と血の契約を結ぶ。影の支配者として学校の理不尽をぶっ壊していく爽快ダークファンタジー！',
+        phrase: '「不条理なルールなんて、俺が全部ぶっ壊してやるよ」',
+        toc: ['第1章：ロッカーの中の悪魔', '第2章：カーストの逆転劇', '第3章：生徒会からの刺客', '第4章：影の王'],
+        pages: [
+          "カランコロン、と乾いた音が響く。誰もいないはずの旧校舎のロッカーから、確かに声が聞こえた。\n\n『お前のその惨めなプライド、俺が買ってやろうか？』",
+          "ロッカーの隙間から伸びてきたのは、人間のものとは思えない、真っ黒で長い指先だった。\n「僕が……、あいつらに復讐できるなら、何だって差し出す」",
+          "僕は震える手で、その冷たい手を握り返した。\nその瞬間、僕の影が異様に膨れ上がり、教室中の蛍光灯が一斉に弾け飛んだ。カーストの頂点に君臨する奴らの、終わりの始まりだった。"
+        ],
+        libraryLocation: '2階 ライトノベルコーナー（棚 C-1）',
+        durationMinutes: 2,
+      },
+      {
+        id: 'book-3',
+        title: 'サヨナラ、すべての嘘つきたち',
+        author: '神崎 玲奈',
+        tags: ['ミステリー', '考察', 'サスペンス', 'ゾッとする'],
+        spineColor: 'bg-gradient-to-b from-zinc-700 to-zinc-900',
+        coverImg: '🩸',
+        summary: '修学旅行の夜、1人の生徒が消えた。残されたスマートフォンに届いたのは「この中に人殺しがいる」という匿名メッセージ。全員が嘘をつき、全員が疑心暗鬼になる極限ミステリー。',
+        phrase: '「全員の嘘が剥がれたとき、最悪の真実が牙を剥く。」',
+        toc: ['プロローグ：消えた1人', '第1章：スマホのアラーム', '第2章：全員のアリバイ', '第3章：密告者たちの夜'],
+        pages: [
+          "ピロン――。\n夜11時、消灯時間を過ぎたホテルの大部屋。枕元で、僕たち5人のスマホが同時に震えた。\n\n【この中に人殺しがいる。自首しなければ、1時間ごとに秘密を暴露する】",
+          "全員が顔を見合わせた。さっきまで談笑していた親友たちの目が、一瞬にして冷たい不信感に染まる。\n\n「おい、これ何の冗談だよ……？」\n誰かが呟いたが、誰も笑わなかった。だって、僕たちには全員、人には言えない『あの日の秘密』があるのだから。"
+        ],
+        libraryLocation: '3階 図書室・ミステリー棚（棚 B-12）',
+        durationMinutes: 4,
+      },
+      {
+        id: 'book-4',
+        title: '図書室のマジョリカ',
+        author: '森野 小春',
+        tags: ['日常', '癒やし', '青春', '部活'],
+        spineColor: 'bg-gradient-to-b from-emerald-500 to-amber-600',
+        coverImg: '☕',
+        summary: '学校の端っこにある、古い第二図書室。そこには「本のソムリエ」と呼ばれるちょっと不思議な先輩・マジョリカ先輩がいた。あなたの悩みにぴったりの1冊を淹れて（選んで）くれる温かい日常ミステリー。',
+        phrase: '「本はね、読む人を待ち続けている迷子なの。」',
+        toc: ['第1話：炭酸水と恋 of 詩集', '第2話：仮病の君に贈る冒険譚', '第3話：放課後のレトロコーヒー'],
+        pages: [
+          "「いらっしゃい。ここに来たということは、心が少し風邪をひいているのかな？」\n\nほこりっぽい本棚 of 奥から現れたのは、ダボダボ of カーディガンを着たマジョリカ先輩だった。",
+          "先輩は温かいチャイを差し出しながら、僕をじっと見つめる。\n「何が読みたいか分からなくても大丈夫。本 of ほうから、君を見つけてくれるからね」\nそう言って先輩が棚から取り出したのは、少し擦り切れた一冊 of 古い文庫本だった。"
+        ],
+        libraryLocation: '3階 第二図書室（相談窓口）',
+        durationMinutes: 3,
+      }
+    ];
+
+    const MOCK_REWARDS = [
+      {
+        id: 'reward-1',
+        title: '極限ダンジョン・サバイバル 【第25話】',
+        type: 'マンガ',
+        cost: 50,
+        coverImg: '⚔️',
+        isUnlocked: false,
+        content: [
+          "📖 [マンガコマ風演出]\n「うおおお！ここで引き下がるわけにはいかねえ！」\n主人公・レンの前に立ち塞がるのは、階層ボス『デス・キマイラ』！",
+          "「ギシャアアアア！」\n猛烈な炎がレンを襲う！だが、レンは不敵に笑う。\n「お前のその攻撃パターン、読書で得た知識ですべて見切っているんだよ！」",
+          "【次回へ続く！チケットを使ってさらに読み進めよう！】"
+        ]
+      },
+      {
+        id: 'reward-2',
+        title: '青春オーバーラップ 【第1話まるごと】',
+        type: 'マンガ',
+        cost: 100,
+        coverImg: '🌸',
+        isUnlocked: false,
+        content: [
+          "📖 [胸キュン少女マンガ]\n「ちょっと待って、これって……間接キス！？」\n部活帰りの自販機、間違えて同じスポーツドリンクを買ってしまった二人。",
+          "「あ、ごめん。気にせず読んでいいよ」と無邪気に微笑む陸（りく）。\n（気にするに決まってるじゃんバカー！！！）\n私の心臓の音は、夕暮れのグラウンドに響くチャイムよりもうるさかった。"
+        ]
+      },
+      {
+        id: 'reward-3',
+        title: '異世界コンビニ無双 外伝小説',
+        type: 'ライトノベル',
+        cost: 70,
+        coverImg: '🏪',
+        isUnlocked: false,
+        content: [
+          "📖 [ライトノベル特別書き下ろし]\n「いらっしゃいませー！魔王様、ファミチキ温めますか？」\n転生してコンビニ店長になった俺の店に、ついに世界を滅ぼす魔王がやってきた。",
+          "魔王はファミチキを一口かじるなり、そのジューシーさに涙を流してひれ伏した。\n「美味い……！これほどの秘宝、我が魔界には存在せぬ！今日から貴殿の軍門に降ろう！」\nこうして、世界はコンビニチキンによって救われたのだった。"
+        ]
+      }
+    ];
+
+    const POPULAR_PHRASES = [
+      '世界が終わる', 'カースト逆転', 'ゾッとする秘密', '恋をしたい', '泣きたいとき', '現実逃避したい', 'ワクワクする冒険'
+    ];
+
+    // STATE MANAGEMENT
+    const state = {
+      activeTab: 'home',
+      selectedBook: null,
+      searchQuery: '',
+      selectedPhrase: '',
+      tickets: 120,
+      isReading: false,
+      readingBook: null,
+      timerSeconds: 180,
+      selectedTimerOption: 3,
+      currentPageIndex: 0,
+      timerActive: false,
+      rewardsList: MOCK_REWARDS,
+      readingReward: null,
+      currentVideoIndex: 0,
+      likes: { 'book-1': 1240, 'book-2': 890, 'book-3': 2310, 'book-4': 450 },
+      hasLiked: {},
+      timerInterval: null
+    };
+
+    // INIT
+    window.onload = function() {
+      renderBooks();
+      renderPopularPhrases();
+      updateTicketsDisplay();
+      updateVideoFeed();
+      renderSearchResults();
+      renderRewards();
+    };
+
+    // UTILITIES
+    function showNotification(message) {
+      const alertBox = document.getElementById('custom-alert');
+      const alertText = document.getElementById('custom-alert-text');
+      alertText.textContent = message;
+      alertBox.classList.remove('hidden');
+      setTimeout(() => {
+        alertBox.classList.add('hidden');
+      }, 3000);
+    }
+
+    function updateTicketsDisplay() {
+      document.getElementById('header-tickets').textContent = state.tickets;
+      document.getElementById('rewards-tab-tickets').textContent = state.tickets;
+      document.getElementById('myroom-tickets').textContent = state.tickets + '枚';
+    }
+
+    // TAB NAVIGATION
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      
+      // Hide all sections
+      document.querySelectorAll('section').forEach(sec => sec.classList.add('hidden'));
+      // Show target section
+      document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+      // Update Navigation styling
+      const tabs = ['home', 'search', 'rewards', 'myroom'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        if (t === tabId) {
+          btn.classList.add('text-purple-400');
+          btn.classList.remove('text-slate-400', 'hover:text-slate-200');
+        } else {
+          btn.classList.remove('text-purple-400');
+          btn.classList.add('text-slate-400', 'hover:text-slate-200');
+        }
+      });
+      
+      // Clear detail modal when switching tab
+      closeBookDetail();
+    }
+
+    // RENDER BOOKS (Home grid)
+    function renderBooks() {
+      const grid = document.getElementById('home-books-grid');
+      grid.innerHTML = '';
+      
+      MOCK_BOOKS.forEach(book => {
+        const bookCard = document.createElement('div');
+        bookCard.className = "group relative bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-purple-500/40 rounded-2xl p-4 transition duration-300 cursor-pointer flex space-x-4 hover:shadow-lg hover:shadow-purple-500/5 text-left";
+        bookCard.onclick = () => openBookDetail(book.id);
+        
+        let tagsHtml = book.tags.slice(0, 3).map(tag => `
+          <span class="text-[9px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">#${tag}</span>
+        `).join('');
+
+        bookCard.innerHTML = `
+          <div class="w-16 h-24 rounded-lg flex-shrink-0 flex items-center justify-center text-3xl shadow-md ${book.spineColor} group-hover:scale-105 transition">
+            ${book.coverImg}
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col justify-between">
+            <div>
+              <h4 class="font-bold text-white text-base truncate group-hover:text-purple-300 transition">
+                ${book.title}
+              </h4>
+              <p class="text-xs text-slate-400 mt-0.5">著者: ${book.author}</p>
+              <p class="text-xs text-slate-300 mt-2 line-clamp-2 italic">
+                "${book.phrase}"
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-1 mt-2">
+              ${tagsHtml}
+            </div>
+          </div>
+        `;
+        grid.appendChild(bookCard);
+      });
+    }
+
+    // VIDEO FEED EMULATOR
+    function updateVideoFeed() {
+      const book = MOCK_BOOKS[state.currentVideoIndex];
+      
+      // BG & Visuals
+      const gradient = document.getElementById('video-bg-gradient');
+      gradient.className = `absolute inset-0 opacity-40 transition-all duration-700 ${book.spineColor} filter blur-xl`;
+      document.getElementById('video-cover-img').textContent = book.coverImg;
+      document.getElementById('video-phrase').textContent = book.phrase;
+      document.getElementById('video-index-indicator').textContent = `${state.currentVideoIndex + 1} / ${MOCK_BOOKS.length}`;
+      
+      // Metadata
+      document.getElementById('video-author').textContent = `@${book.author}`;
+      document.getElementById('video-title-summary').textContent = `${book.title} — ${book.summary}`;
+      
+      // Tags
+      const tagsContainer = document.getElementById('video-tags');
+      tagsContainer.innerHTML = book.tags.map(tag => `
+        <span class="text-[10px] bg-purple-900/80 text-purple-200 px-2 py-0.5 rounded-full">#${tag}</span>
+      `).join('');
+
+      // Like Status
+      const likeCountText = document.getElementById('video-like-count');
+      likeCountText.textContent = state.likes[book.id];
+      const likeBtnContainer = document.getElementById('video-like-btn-container');
+      if (state.hasLiked[book.id]) {
+        likeBtnContainer.className = "p-2.5 rounded-full bg-pink-600 hover:scale-110 transition";
+      } else {
+        likeBtnContainer.className = "p-2.5 rounded-full bg-slate-900/80 hover:scale-110 transition";
+      }
+
+      // Prev/Next buttons enable logic
+      document.getElementById('video-prev-btn').disabled = state.currentVideoIndex === 0;
+      document.getElementById('video-next-btn').disabled = state.currentVideoIndex === MOCK_BOOKS.length - 1;
+    }
+
+    function slideVideo(direction) {
+      state.currentVideoIndex += direction;
+      if (state.currentVideoIndex < 0) state.currentVideoIndex = 0;
+      if (state.currentVideoIndex >= MOCK_BOOKS.length) state.currentVideoIndex = MOCK_BOOKS.length - 1;
+      updateVideoFeed();
+    }
+
+    function toggleVideoLike() {
+      const book = MOCK_BOOKS[state.currentVideoIndex];
+      if (state.hasLiked[book.id]) {
+        state.likes[book.id] -= 1;
+        state.hasLiked[book.id] = false;
+      } else {
+        state.likes[book.id] += 1;
+        state.hasLiked[book.id] = true;
+      }
+      updateVideoFeed();
+    }
+
+    function readCurrentVideoBook() {
+      const book = MOCK_BOOKS[state.currentVideoIndex];
+      openBookDetail(book.id);
+    }
+
+    // POPULAR PHRASES (Search tags)
+    function renderPopularPhrases() {
+      const container = document.getElementById('popular-phrases-container');
+      container.innerHTML = '';
+      
+      POPULAR_PHRASES.forEach(phrase => {
+        const isSelected = state.selectedPhrase === phrase;
+        const btn = document.createElement('button');
+        btn.className = `text-xs px-3.5 py-2 rounded-xl border font-bold transition duration-200 ${
+          isSelected 
+            ? 'bg-purple-600 text-white border-purple-500 shadow-md shadow-purple-500/20' 
+            : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border-slate-800 hover:border-slate-700'
+        }`;
+        btn.textContent = phrase;
+        btn.onclick = () => {
+          if (isSelected) {
+            state.selectedPhrase = '';
+          } else {
+            state.selectedPhrase = phrase;
+            state.searchQuery = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('search-clear-btn').classList.add('hidden');
+          }
+          renderPopularPhrases();
+          renderSearchResults();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    // SEARCH RESULTS IMPLEMENTATION
+    function handleSearchInput(event) {
+      state.searchQuery = event.target.value;
+      state.selectedPhrase = ''; // reset tag selection
+      
+      const clearBtn = document.getElementById('search-clear-btn');
+      if (state.searchQuery) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      
+      renderPopularPhrases();
+      renderSearchResults();
+    }
+
+    function clearSearch() {
+      state.searchQuery = '';
+      document.getElementById('search-input').value = '';
+      document.getElementById('search-clear-btn').classList.add('hidden');
+      renderSearchResults();
+    }
+
+    function renderSearchResults() {
+      let filtered = MOCK_BOOKS;
+      if (state.searchQuery) {
+        const q = state.searchQuery.toLowerCase();
+        filtered = filtered.filter(book => 
+          book.title.toLowerCase().includes(q) || 
+          book.author.toLowerCase().includes(q) ||
+          book.summary.toLowerCase().includes(q) ||
+          book.phrase.toLowerCase().includes(q) ||
+          book.tags.some(tag => tag.toLowerCase().includes(q))
+        );
+      }
+      if (state.selectedPhrase) {
+        const phrase = state.selectedPhrase;
+        filtered = filtered.filter(book => 
+          book.tags.includes(phrase) || book.phrase.includes(phrase) || book.summary.includes(phrase)
+        );
+      }
+
+      // Update Result Count
+      document.getElementById('search-results-header').textContent = `マッチした本 (${filtered.length}件)`;
+
+      const grid = document.getElementById('search-results-grid');
+      grid.innerHTML = '';
+
+      if (filtered.length > 0) {
+        filtered.forEach(book => {
+          const card = document.createElement('div');
+          card.className = "bg-slate-900/50 hover:bg-slate-900 border border-slate-800 rounded-2xl p-4 transition cursor-pointer flex space-x-4 text-left";
+          card.onclick = () => openBookDetail(book.id);
+
+          const tagsHtml = book.tags.map(tag => `
+            <span class="text-[9px] bg-slate-800 text-purple-300 px-2 py-0.5 rounded-full font-semibold">#${tag}</span>
+          `).join('');
+
+          card.innerHTML = `
+            <div class="w-16 h-24 rounded-lg flex-shrink-0 flex items-center justify-center text-3xl shadow-md ${book.spineColor}">
+              ${book.coverImg}
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col justify-between">
+              <div>
+                <h4 class="font-bold text-white text-base truncate">${book.title}</h4>
+                <p class="text-xs text-slate-400">著者: ${book.author}</p>
+                <p class="text-xs text-slate-300 mt-2 line-clamp-2">
+                  ${book.summary}
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-1 mt-2">
+                ${tagsHtml}
+              </div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      } else {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-slate-900/20 rounded-2xl border border-dashed border-slate-800 w-full">
+            <span class="text-4xl block mb-2">🔍🤫</span>
+            <p class="text-sm text-slate-400 font-bold">おっと、一致する本がまだないみたい。</p>
+            <p class="text-xs text-slate-500 mt-1">別の言葉や、上のプリセットタグをタップしてみてね！</p>
+          </div>
+        `;
+      }
+    }
+
+    // BOOK DETAIL MODAL
+    function openBookDetail(bookId) {
+      const book = MOCK_BOOKS.find(b => b.id === bookId);
+      if (!book) return;
+
+      state.selectedBook = book;
+      
+      // Update Modal content
+      const banner = document.getElementById('modal-spine-banner');
+      banner.className = `h-36 ${book.spineColor} relative flex items-end p-6`;
+      
+      document.getElementById('modal-cover-img').textContent = book.coverImg;
+      document.getElementById('modal-title').textContent = book.title;
+      document.getElementById('modal-author').textContent = `著者: ${book.author}`;
+      document.getElementById('modal-phrase').textContent = `"${book.phrase}"`;
+      document.getElementById('modal-summary').textContent = book.summary;
+
+      // Tags
+      const tagsContainer = document.getElementById('modal-tags');
+      tagsContainer.innerHTML = book.tags.map(tag => `
+        <span class="text-xs bg-slate-800 text-purple-300 px-3 py-1 rounded-full font-semibold">#${tag}</span>
+      `).join('');
+
+      // TOC
+      const tocContainer = document.getElementById('modal-toc');
+      tocContainer.innerHTML = book.toc.map(chapter => `
+        <div class="flex items-center space-x-1 bg-slate-950 p-2 rounded-lg">
+          <span class="text-purple-400">▪</span>
+          <span class="truncate">${chapter}</span>
+        </div>
+      `).join('');
+
+      // Reset timer option to default (3 min)
+      selectTimerOption(3);
+
+      // Reset Library Search
+      document.getElementById('school-input').value = '';
+      const libResult = document.getElementById('library-search-result');
+      libResult.classList.add('hidden');
+      libResult.innerHTML = '';
+
+      // Show Modal
+      document.getElementById('modal-book-detail').classList.remove('hidden');
+    }
+
+    function closeBookDetail() {
+      state.selectedBook = null;
+      document.getElementById('modal-book-detail').classList.add('hidden');
+    }
+
+    function selectTimerOption(min) {
+      state.selectedTimerOption = min;
+      // Styling reset
+      const options = [1, 3, 5];
+      options.forEach(opt => {
+        const btn = document.getElementById(`timer-opt-${opt}`);
+        if (opt === min) {
+          btn.className = "px-3 py-1 rounded-lg text-xs font-mono font-bold transition bg-purple-600 text-white border border-purple-500";
+        } else {
+          btn.className = "px-3 py-1 rounded-lg text-xs font-mono font-bold transition bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700";
+        }
+      });
+    }
+
+    // SCHOOL LIBRARY SEARCH
+    function searchSchoolLibrary() {
+      const input = document.getElementById('school-input');
+      const schoolName = input.value.trim();
+      const resultBox = document.getElementById('library-search-result');
+      
+      if (!schoolName) {
+        resultBox.className = "p-3 rounded-xl text-xs font-bold flex items-center justify-between bg-red-950/40 text-red-300 border border-red-900/30";
+        resultBox.textContent = "学校名を入力してね！";
+        resultBox.classList.remove('hidden');
+        return;
+      }
+
+      const book = state.selectedBook;
+      resultBox.className = "p-3 rounded-xl text-xs font-bold flex items-center justify-between bg-emerald-950/40 text-emerald-300 border border-emerald-900/30";
+      resultBox.innerHTML = `
+        <span>📍 ${schoolName}での蔵書状況:</span>
+        <span class="font-sans underline decoration-dotted">${book.libraryLocation} - 貸出可能 🟢 (本棚にあります！)</span>
+      `;
+      resultBox.classList.remove('hidden');
+    }
+
+    // TRIAL READING PROCESS (With dynamic countdown)
+    function startTrialReading() {
+      const book = state.selectedBook;
+      if (!book) return;
+
+      // Close Detail Modal First
+      closeBookDetail();
+
+      state.readingBook = book;
+      state.currentPageIndex = 0;
+      state.timerSeconds = state.selectedTimerOption * 60;
+      state.timerActive = true;
+
+      // Setup UI
+      document.getElementById('reading-title').textContent = `試し読み中: ${book.title}`;
+      updateReadingRoomUI();
+
+      // Show Reading Room
+      document.getElementById('modal-trial-reading').classList.remove('hidden');
+
+      // Start Countdown Interval
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        if (state.timerSeconds > 0 && state.timerActive) {
+          state.timerSeconds--;
+          updateTimerDisplay();
+        } else if (state.timerSeconds === 0 && state.timerActive) {
+          // Timer naturally finished
+          completeReadingMission();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const min = Math.floor(state.timerSeconds / 60);
+      const sec = (state.timerSeconds % 60).toString().padStart(2, '0');
+      document.getElementById('reading-countdown').textContent = `${min}:${sec}`;
+    }
+
+    function updateReadingRoomUI() {
+      const book = state.readingBook;
+      updateTimerDisplay();
+
+      // Progress Tracker text
+      document.getElementById('reading-progress').textContent = `P. ${state.currentPageIndex + 1} / ${book.pages.length}`;
+
+      // Content Box text
+      document.getElementById('reading-content-box').textContent = book.pages[state.currentPageIndex];
+
+      // Dots Indicator
+      const dotsContainer = document.getElementById('reading-dots');
+      dotsContainer.innerHTML = '';
+      book.pages.forEach((_, idx) => {
+        const dot = document.createElement('span');
+        dot.className = `w-2 h-2 rounded-full transition-colors ${idx === state.currentPageIndex ? 'bg-purple-500' : 'bg-slate-800'}`;
+        dotsContainer.appendChild(dot);
+      });
+
+      // Pagination Button states
+      document.getElementById('reading-prev-page-btn').disabled = state.currentPageIndex === 0;
+
+      const nextBtn = document.getElementById('reading-next-page-btn');
+      if (state.currentPageIndex < book.pages.length - 1) {
+        nextBtn.className = "px-4 py-2 bg-purple-600 hover:bg-purple-500 rounded-xl text-xs font-bold text-white transition";
+        nextBtn.innerHTML = "次のページ ▶";
+        nextBtn.onclick = () => changeReadingPage(1);
+      } else {
+        // Last Page triggers instant read complete for fun/testing
+        nextBtn.className = "px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl text-xs font-bold transition flex items-center space-x-1";
+        nextBtn.innerHTML = `<span>読破完了！</span><span>🏁</span>`;
+        nextBtn.onclick = () => completeReadingMission();
+      }
+    }
+
+    function changeReadingPage(direction) {
+      state.currentPageIndex += direction;
+      updateReadingRoomUI();
+    }
+
+    function closeReadingSession() {
+      state.timerActive = false;
+      clearInterval(state.timerInterval);
+      document.getElementById('modal-trial-reading').classList.add('hidden');
+    }
+
+    function completeReadingMission() {
+      state.timerActive = false;
+      clearInterval(state.timerInterval);
+      
+      // Award Tickets
+      state.tickets += 50;
+      updateTicketsDisplay();
+
+      // Close Reading Room
+      document.getElementById('modal-trial-reading').classList.add('hidden');
+
+      // Trigger Congratulation Reward Modal
+      document.getElementById('modal-reward-complete').classList.remove('hidden');
+    }
+
+    function claimRewardAndGoToShop() {
+      document.getElementById('modal-reward-complete').classList.add('hidden');
+      switchTab('rewards');
+    }
+
+    // REWARDS SHOP / TICKETS UNLOCK SYSTEM
+    function renderRewards() {
+      const container = document.getElementById('rewards-list-grid');
+      container.innerHTML = '';
+
+      state.rewardsList.forEach(reward => {
+        const card = document.createElement('div');
+        card.className = "bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-4 text-left";
+
+        let actionBtnHtml = '';
+        if (reward.isUnlocked) {
+          actionBtnHtml = `
+            <button
+              onclick="openRewardReader('${reward.id}')"
+              class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 font-bold rounded-lg text-xs text-white transition"
+            >
+              今すぐ読む 📖
+            </button>
+          `;
+        } else {
+          actionBtnHtml = `
+            <button
+              onclick="unlockReward('${reward.id}')"
+              class="px-4 py-1.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 font-bold rounded-lg text-xs text-slate-950 transition flex items-center space-x-1"
+            >
+              <span>アンロック</span>
+              <span>🎟️ ${reward.cost}</span>
+            </button>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex space-x-4">
+            <div class="w-16 h-16 rounded-xl bg-slate-800 flex items-center justify-center text-3xl border border-slate-700">
+              ${reward.coverImg}
+            </div>
+            <div class="space-y-1 flex-1 min-w-0">
+              <span class="inline-block px-2 py-0.5 text-[10px] font-bold bg-purple-900 text-purple-200 rounded">
+                ${reward.type}
+              </span>
+              <h4 class="font-bold text-white text-base truncate">${reward.title}</h4>
+              <p class="text-xs text-slate-400">
+                ${reward.isUnlocked ? '🔓 アンロック済み！いつでも読めます' : `🔒 必要チケット: ${reward.cost}枚`}
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800/60 flex items-center justify-between">
+            <span class="text-xs text-slate-500">
+              提供: 架空タイアップ出版社
+            </span>
+            ${actionBtnHtml}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function unlockReward(rewardId) {
+      const reward = state.rewardsList.find(r => r.id === rewardId);
+      if (!reward) return;
+
+      if (state.tickets < reward.cost) {
+        showNotification('チケットが足りません！試し読みタイマーに挑戦してチケットを貯めよう！');
+        return;
+      }
+
+      state.tickets -= reward.cost;
+      reward.isUnlocked = true;
+      
+      updateTicketsDisplay();
+      renderRewards();
+      showNotification(`${reward.title} をアンロックしました！ 🎉`);
+      
+      // Auto open reading reward content immediately
+      openRewardReader(rewardId);
+    }
+
+    // REWARD CONTENT READER
+    function openRewardReader(rewardId) {
+      const reward = state.rewardsList.find(r => r.id === rewardId);
+      if (!reward) return;
+
+      document.getElementById('reward-reader-title').textContent = `特典コンテンツ: ${reward.title}`;
+      
+      const contentContainer = document.getElementById('reward-reader-content');
+      contentContainer.innerHTML = reward.content.map(paragraph => `
+        <div class="p-4 rounded-xl text-sm leading-relaxed ${
+          paragraph.startsWith('📖') 
+            ? 'bg-purple-950/20 text-purple-200 border-l-4 border-purple-500 font-bold' 
+            : 'bg-slate-950 text-slate-300'
+        }">
+          ${paragraph.replace(/\n/g, '<br>')}
+        </div>
+      `).join('');
+
+      document.getElementById('modal-reward-reader').classList.remove('hidden');
+    }
+
+    function closeRewardReader() {
+      document.getElementById('modal-reward-reader').classList.add('hidden');
+    }
+  </script>
+
+</body>
+</html>
